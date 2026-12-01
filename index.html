@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>سایزسنج فوق‌دقیق کفش پرو | PWA</title>
+  <meta name="description" content="اندازه‌گیری دقیق طول و پهنای پا و محاسبه سایز کفش با استاندارد ایرانی (ISIRI)، اروپا، آمریکا، انگلستان و ۵۰ برند معتبر ایرانی و جهانی" />
+  <meta name="theme-color" content="#0f172a" id="themeColorMeta" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="سایزسنج کفش" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-soft: #111827;
+      --card: #162033;
+      --card-2: #1d2a42;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-strong: #0284c7;
+      --accent: #fbbf24;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-soft: #e2e8f0;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --border: rgba(15, 23, 42, 0.1);
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --primary-strong: #0369a1;
+      --accent: #d97706;
+      --emerald: #059669;
+      --rose: #e11d48;
+      --violet: #7c3aed;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    button, input, select { font-family: inherit; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #1e40af);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+    .brand-title h1 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-status {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      display: inline-block;
+    }
+    .dot-status.offline { background: var(--accent); }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-strong), #2563eb);
+      color: #fff;
+      border: none;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.32);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-accent {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      border: none;
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 10px; }
+    .icon-btn { width: 38px; height: 38px; padding: 0; }
+
+    /* Navigation Tabs */
+    .nav-wrap {
+      max-width: 1180px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 16px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 6px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn span.t-ico { font-size: 1.1rem; line-height: 1; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(37, 99, 235, 0.22));
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Layout */
+    main {
+      max-width: 1180px;
+      margin: 14px auto calc(28px + var(--safe-bottom));
+      padding: 0 14px;
+    }
+    .panel { display: none; animation: fadeIn 0.2s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: repeat(5, 1fr); }
+      .tab-btn { font-size: 0.7rem; padding: 8px 2px; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .badge-emerald { background: rgba(52, 211, 153, 0.14); color: var(--emerald); border-color: rgba(52, 211, 153, 0.28); }
+    .badge-amber { background: rgba(251, 191, 36, 0.14); color: var(--accent); border-color: rgba(251, 191, 36, 0.3); }
+    .badge-rose { background: rgba(251, 113, 133, 0.14); color: var(--rose); border-color: rgba(251, 113, 133, 0.3); }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .field input[type="number"],
+    .field input[type="text"],
+    .field select {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+    .unit-toggle {
+      display: inline-flex;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .unit-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .unit-toggle button.active {
+      background: var(--primary);
+      color: #0b1120;
+    }
+
+    /* Anatomical Profile Pills */
+    .profile-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    @media (max-width: 520px) { .profile-cards { grid-template-columns: 1fr; } }
+    .anat-card {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      border-radius: 13px;
+      padding: 9px 11px;
+      cursor: pointer;
+      text-align: right;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .anat-card:hover { border-color: var(--primary); }
+    .anat-card.active {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.12);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .anat-name { font-size: 0.82rem; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+    .anat-desc { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    /* Alert box */
+    .alert {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      margin-top: 10px;
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .alert.show { display: flex; }
+    .alert-warn { background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); color: var(--accent); }
+    .alert-info { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); color: var(--primary); }
+
+    /* Hero Result */
+    .hero-size {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(37, 99, 235, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .hero-num {
+      font-size: 2.3rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--primary);
+    }
+    .hero-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .sizes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 520px) { .sizes-grid { grid-template-columns: repeat(2, 1fr); } }
+    .size-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .size-box .sb-k { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+    .size-box .sb-v { font-size: 1.18rem; font-weight: 800; margin-top: 2px; color: var(--text); }
+    .size-box.highlight { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.08); }
+    .size-box.highlight .sb-v { color: var(--emerald); }
+
+    /* Live SVG Foot Visualizer */
+    .svg-stage {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+    .svg-meta {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .svg-meta b { color: var(--text); }
+
+    /* Brands Grid */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1 1 220px;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--primary);
+      color: #0b1120;
+      border-color: var(--primary);
+    }
+    .brands-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 960px) { .brands-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px) { .brands-grid { grid-template-columns: 1fr; } }
+    .brand-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .brand-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .brand-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .brand-name { font-size: 0.9rem; font-weight: 800; }
+    .brand-en { font-size: 0.72rem; color: var(--muted); }
+    .brand-sizes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      background: var(--card);
+      border-radius: 10px;
+      padding: 7px 5px;
+      text-align: center;
+    }
+    .brand-sizes div span { display: block; font-size: 0.65rem; color: var(--muted); }
+    .brand-sizes div b { font-size: 0.85rem; color: var(--primary); }
+    .brand-tip { font-size: 0.74rem; color: var(--muted); line-height: 1.5; }
+
+    /* Photo Canvas Tool */
+    .canvas-wrap {
+      position: relative;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+    #photoCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 540px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .tool-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      margin-top: 10px;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+    /* Calibrated Ruler */
+    .ruler-stage {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+    .card-cal-box {
+      height: 54mm;
+      max-height: 220px;
+      border: 2px dashed var(--primary);
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(37, 99, 235, 0.22));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin: 10px auto;
+      transition: width 0.05s linear;
+    }
+    .ruler-canvas-box {
+      position: relative;
+      background: #0f172a;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      touch-action: none;
+      margin-top: 12px;
+    }
+    #rulerCanvas {
+      display: block;
+      width: 100%;
+      height: 170px;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+
+    /* Profiles List */
+    .profiles-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) { .profiles-list { grid-template-columns: 1fr; } }
+    .prof-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Modal (iOS PWA Install Guide) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 1.05rem; }
+    .step-list { padding-right: 18px; margin: 10px 0 16px; font-size: 0.86rem; color: var(--muted); }
+    .step-list li { margin-bottom: 8px; }
+    .step-list b { color: var(--text); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(18px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      z-index: 120;
+      transition: transform 0.25s ease;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-title">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 16h18v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2Z"/>
+            <path d="M4 16l1.5-8.5L9 9.5l3-1.5 5 3.5c1.5 1 3 1.5 3 4.5"/>
+            <path d="M5 4h14"/>
+            <path d="M5 4l2-2M5 4l2 2M19 4l-2-2M19 4l-2 2"/>
+          </svg>
+        </div>
+        <div>
+          <h1>سایزسنج فوق‌دقیق کفش پرو</h1>
+          <div class="brand-sub">
+            <span class="dot-status" id="netDot"></span>
+            <span id="netLabel">آماده کار آنلاین و آفلاین (PWA)</span>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-primary btn-sm" id="installPwaBtn" type="button">📲 نصب اپ</button>
+        <button class="btn icon-btn" id="themeBtn" type="button" title="تغییر تم روشن/تاریک" aria-label="تغییر تم">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-wrap">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="calc" role="tab"><span class="t-ico">📐</span>محاسبه‌گر</button>
+      <button class="tab-btn" data-tab="brands" role="tab"><span class="t-ico">👟</span>۵۰ برند</button>
+      <button class="tab-btn" data-tab="photo" role="tab"><span class="t-ico">📷</span>با عکس</button>
+      <button class="tab-btn" data-tab="ruler" role="tab"><span class="t-ico">📏</span>خط‌کش</button>
+      <button class="tab-btn" data-tab="profiles" role="tab"><span class="t-ico">👨‍👩‍👧</span>پروفایل‌ها</button>
+    </nav>
+  </div>
+
+  <main>
+    <!-- TAB 1: CALCULATOR -->
+    <section class="panel active" id="tab-calc">
+      <div class="grid-2">
+        <!-- Inputs -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📏 ابعاد دقیق پا (دقت ۰.۱ میلی‌متر)</h2>
+              <div class="unit-toggle" role="group" aria-label="واحد اندازه‌گیری">
+                <button type="button" class="active" data-unit="mm">میلی‌متر</button>
+                <button type="button" data-unit="cm">سانتی‌متر</button>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="rightFoot">طول پای راست <span class="badge" id="uLbl1">mm</span></label>
+                <input type="number" id="rightFoot" step="0.1" min="90" max="360" value="265.0" />
+              </div>
+              <div class="field">
+                <label for="leftFoot">طول پای چپ <span class="badge" id="uLbl2">mm</span></label>
+                <input type="number" id="leftFoot" step="0.1" min="90" max="360" value="263.5" />
+              </div>
+              <div class="field">
+                <label for="footWidth">پهنای پنجه پا (اختیاری) <span class="badge" id="uLbl3">mm</span></label>
+                <input type="number" id="footWidth" step="0.5" min="45" max="150" value="101.0" />
+              </div>
+              <div class="field">
+                <label for="gender">رده سنی / جنسیت</label>
+                <select id="gender">
+                  <option value="men" selected>مردانه (Men)</option>
+                  <option value="women">زنانه (Women)</option>
+                  <option value="kids">کودک و نوجوان (Kids/Youth)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="alert alert-warn" id="asymAlert">
+              <span>⚠️</span>
+              <span id="asymText"></span>
+            </div>
+
+            <div class="form-grid" style="margin-top: 12px;">
+              <div class="field">
+                <label for="shoeType">کاربری و نوع کفش</label>
+                <select id="shoeType">
+                  <option value="casual" selected>روزمره و کتانی (+۱۰ mm فضای پنجه)</option>
+                  <option value="running">ورزشی و دویدن (+۱۳ mm فضای پنجه)</option>
+                  <option value="formal">رسمی و چرم (+۹ mm فضای پنجه)</option>
+                  <option value="boot">بوت و کوهنوردی (+۱۴ mm فضای پنجه)</option>
+                  <option value="sandal">صندل و راحتی (+۶ mm فضای پنجه)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sockType">ضخامت جوراب</label>
+                <select id="sockType">
+                  <option value="0">بدون جوراب / بسیار نازک (۰ mm)</option>
+                  <option value="1.5" selected>جوراب معمولی نخی (+۱.۵ mm)</option>
+                  <option value="3.5">جوراب ضخیم ورزشی/زمستانی (+۳.۵ mm)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="instep">ارتفاع روی پا (پاقلمی)</label>
+                <select id="instep">
+                  <option value="low">کم / تخت</option>
+                  <option value="normal" selected>معمولی</option>
+                  <option value="high">زیاد / برجسته (+۲ mm)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="archType">نوع قوس کف پا</label>
+                <select id="archType">
+                  <option value="normal" selected>قوس طبیعی</option>
+                  <option value="flat">کف پای صاف (+۲ mm طول/پهنا)</option>
+                  <option value="high">قوس زیاد</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🧬 الگوی آناتومیک و استاندارد قالب (نژادی / منطقه‌ای)</h2>
+              <span class="badge badge-emerald">ISO/TS 19407</span>
+            </div>
+            <div class="profile-cards" id="anatContainer">
+              <button type="button" class="anat-card active" data-anat="iran">
+                <div class="anat-name">🇮🇷 ایرانی / آریایی (ISIRI) <span class="badge">پیش‌فرض</span></div>
+                <div class="anat-desc">قالب فلات ایران؛ پنجه متعادل تا نیمه‌پهن، روی پای کمی بلندتر</div>
+              </button>
+              <button type="button" class="anat-card" data-anat="us">
+                <div class="anat-name">🇺🇸 آمریکایی (Brannock US)</div>
+                <div class="anat-desc">نسبت استاندارد براناک، پهنای D مردانه / B زنانه</div>
+              </button>
+              <button type="button" class="anat-card" data-anat="uk">
+                <div class="anat-name">🇬🇧 انگلیسی (UK Last)</div>
+                <div class="anat-desc">پاشنه کمی جمع‌تر با پنجه کشیده کلاسیک بریتانیایی</div>
+              </button>
+              <button type="button" class="anat-card" data-anat="eu">
+                <div class="anat-name">🇪🇺 اروپایی (Paris Point)</div>
+                <div class="anat-desc">گام ۶.۶۷ میلی‌متری استاندارد اروپای مرکزی و غربی</div>
+              </button>
+              <button type="button" class="anat-card" data-anat="asia">
+                <div class="anat-name">🇯🇵 شرق آسیا (JP / CN)</div>
+                <div class="anat-desc">پنجه پهن‌تر و مچ کوتاه‌تر با مبنای مستقیم سانتی‌متر</div>
+              </button>
+              <button type="button" class="anat-card" data-anat="wide">
+                <div class="anat-name">🏃 قالب ورزشی پهن (Wide)</div>
+                <div class="anat-desc">مناسب پنجه‌های پهن و انبساط پا در دویدن طولانی</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results & Live SVG -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🎯 نتیجه دقیق محاسبه‌گر</h2>
+              <span class="badge badge-emerald" id="widthBadge">پهنا: D (معمولی)</span>
+            </div>
+
+            <div class="hero-size">
+              <div>
+                <div class="hero-label">سایز پیشنهادی ایران / اروپا (ISIRI / EU)</div>
+                <div class="hero-num" id="resMainEU">42</div>
+                <div class="hero-label" id="resInsoleNote">طول کفی مناسب: ۲۷۶.۵ میلی‌متر</div>
+              </div>
+              <div style="text-align:left;">
+                <button type="button" class="btn btn-emerald btn-sm" id="quickSaveBtn">💾 ذخیره پروفایل</button>
+                <div style="margin-top:8px; font-size:0.74rem; color:var(--muted);" id="fitAdviceShort">تناسب عالی پنجه</div>
+              </div>
+            </div>
+
+            <div class="sizes-grid">
+              <div class="size-box highlight">
+                <div class="sb-k">ایران (IR)</div>
+                <div class="sb-v" id="resIR">42</div>
+              </div>
+              <div class="size-box">
+                <div class="sb-k">اروپا (EU)</div>
+                <div class="sb-v" id="resEU">42</div>
+              </div>
+              <div class="size-box">
+                <div class="sb-k">آمریکا (US)</div>
+                <div class="sb-v" id="resUS">9</div>
+              </div>
+              <div class="size-box">
+                <div class="sb-k">انگلستان (UK)</div>
+                <div class="sb-v" id="resUK">8</div>
+              </div>
+              <div class="size-box">
+                <div class="sb-k">ژاپن (JP/CM)</div>
+                <div class="sb-v" id="resJP">27.0</div>
+              </div>
+              <div class="size-box">
+                <div class="sb-k">موندوپوینت</div>
+                <div class="sb-v" id="resMP">270</div>
+              </div>
+              <div class="size-box">
+                <div class="sb-k">چین (CN)</div>
+                <div class="sb-v" id="resCN">265</div>
+              </div>
+              <div class="size-box">
+                <div class="sb-k">پهنای براناک</div>
+                <div class="sb-v" id="resWidthCode">D</div>
+              </div>
+            </div>
+
+            <!-- Live SVG Visualizer -->
+            <div class="svg-stage">
+              <div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:4px;">شبیه‌ساز زنده پا داخل کفی کفش</div>
+              <svg id="footSvg" viewBox="0 0 360 150" width="100%" style="max-height:165px;">
+                <defs>
+                  <linearGradient id="insoleGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#1e293b"/>
+                    <stop offset="100%" stop-color="#334155"/>
+                  </linearGradient>
+                  <linearGradient id="footGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.72"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.9"/>
+                  </linearGradient>
+                </defs>
+                <!-- Shoe Insole outline -->
+                <path id="svgInsole" d="M32 75 C32 45, 70 36, 130 38 C200 40, 275 30, 318 52 C338 62, 338 88, 318 98 C275 120, 200 110, 130 112 C70 114, 32 105, 32 75 Z" fill="url(#insoleGrad)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/>
+                <!-- Foot inside -->
+                <path id="svgFoot" d="M40 75 C40 53, 72 46, 125 48 C185 50, 248 41, 285 57 C300 64, 300 86, 285 93 C248 109, 185 100, 125 102 C72 104, 40 97, 40 75 Z" fill="url(#footGrad)" stroke="#bae6fd" stroke-width="1.5"/>
+                <!-- Toe clearance zone -->
+                <line id="svgClearLine" x1="296" y1="75" x2="332" y2="75" stroke="#fbbf24" stroke-width="3"/>
+                <circle id="svgClearDot1" cx="296" cy="75" r="3.5" fill="#fbbf24"/>
+                <circle id="svgClearDot2" cx="332" cy="75" r="3.5" fill="#fbbf24"/>
+                <text id="svgClearTxt" x="314" y="24" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle">+11.5 mm</text>
+                <!-- Length line -->
+                <line x1="40" y1="136" x2="296" y2="136" stroke="#34d399" stroke-width="2"/>
+                <text id="svgLenTxt" x="168" y="147" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">طول پا: 265.0 mm</text>
+              </svg>
+              <div class="svg-meta">
+                <span>فضای آزاد پنجه: <b id="metaClearance">11.5 mm</b></span>
+                <span>طول مبنا (پای بزرگ‌تر): <b id="metaMaxFoot">265.0 mm</b></span>
+                <span>تطابق پهنا: <b id="metaWidthFit">متعادل</b></span>
+              </div>
+            </div>
+
+            <div class="alert alert-info show" id="anatNoteBox">
+              <span>💡</span>
+              <span id="anatNoteText">الگوی ایرانی (ISIRI) با توجه به پاقلمی و پهنای طبیعی پای ایرانیان، راحتی پنجه و روی پا را بدون لق‌زدن پاشنه بهینه می‌کند.</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📋 راهنمای سریع اندازه‌گیری خانگی</h2>
+            </div>
+            <ol style="margin:0; padding-right:18px; font-size:0.8rem; color:var(--muted);">
+              <li>عصر یا شب (زمانی که پا کمی متورم‌تر است) اندازه‌گیری کنید.</li>
+              <li>پاشنه را کاملاً به دیوار بچسبانید و وزن بدن را روی هر دو پا پخش کنید.</li>
+              <li>فاصله دیوار تا نوک بلندترین انگشت (معمولاً شست یا انگشت دوم) را برای هر دو پا ثبت کنید.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 48 BRANDS -->
+    <section class="panel" id="tab-brands">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">👟 جدول تطبیق دقیق ۵۰ برند معتبر ایرانی و جهانی</h2>
+          <span class="badge badge-emerald" id="brandCountBadge">۵۰ برند</span>
+        </div>
+        <div class="filter-bar">
+          <input type="text" class="search-input" id="brandSearch" placeholder="جستجوی برند (مثلاً: نایک، چرم مشهد، آدیداس، شیما، Vans...)" />
+          <div class="pill-row" id="brandCatPills">
+            <button type="button" class="pill active" data-cat="all">همه (۵۰)</button>
+            <button type="button" class="pill" data-cat="iran">برندهای ایرانی (۱۲)</button>
+            <button type="button" class="pill" data-cat="sport">ورزشی و دویدن</button>
+            <button type="button" class="pill" data-cat="casual">روزمره و استریت</button>
+            <button type="button" class="pill" data-cat="formal">چرم و رسمی</button>
+            <button type="button" class="pill" data-cat="outdoor">کوهنوردی و بوت</button>
+          </div>
+        </div>
+        <div class="brands-grid" id="brandsGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PHOTO MEASUREMENT -->
+    <section class="panel" id="tab-photo">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📷 اندازه‌گیری طول و پهنای پا با عکس (ذره‌بین ۳x)</h2>
+          <span class="badge">کالیبراسیون A4 / کارت بانکی</span>
+        </div>
+
+        <div class="filter-bar">
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+            📁 آپلود عکس پا
+            <input type="file" id="photoUpload" accept="image/*" style="display:none;" />
+          </label>
+          <button type="button" class="btn btn-accent btn-sm" id="loadSamplePhotoBtn">✨ تست با تصویر نمونه</button>
+          <select id="refObjSelect" class="btn btn-sm" style="background:var(--card-2);">
+            <option value="297">مرجع: طول کاغذ A4 (۲۹۷ mm)</option>
+            <option value="210">مرجع: عرض کاغذ A4 (۲۱۰ mm)</option>
+            <option value="85.6">مرجع: طول کارت بانکی (۸۵.۶ mm)</option>
+          </select>
+          <button type="button" class="btn btn-sm" id="resetPointsBtn">🔄 بازنشانی نقاط</button>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="photoCanvas" width="900" height="560"></canvas>
+        </div>
+
+        <div class="tool-legend">
+          <div class="legend-item"><span class="swatch" style="background:#38bdf8;"></span> <b>نقاط آبی:</b> دو سر جسم مرجع (کاغذ A4 یا کارت بانکی)</div>
+          <div class="legend-item"><span class="swatch" style="background:#fbbf24;"></span> <b>نقاط زرد:</b> پاشنه تا نوک بلندترین انگشت (طول پا)</div>
+          <div class="legend-item"><span class="swatch" style="background:#34d399;"></span> <b>نقاط سبز:</b> پهن‌ترین بخش پنجه پا (پهنای پا)</div>
+        </div>
+
+        <div class="sizes-grid" style="margin-top:12px;">
+          <div class="size-box highlight">
+            <div class="sb-k">طول پا (محاسبه‌شده)</div>
+            <div class="sb-v" id="photoLenOut">264.8 mm</div>
+          </div>
+          <div class="size-box">
+            <div class="sb-k">پهنای پا (محاسبه‌شده)</div>
+            <div class="sb-v" id="photoWidOut">100.5 mm</div>
+          </div>
+          <div class="size-box">
+            <div class="sb-k">مقیاس کالیبراسیون</div>
+            <div class="sb-v" id="photoScaleOut">1.62 px/mm</div>
+          </div>
+          <div class="size-box" style="display:flex; align-items:center; justify-content:center;">
+            <button type="button" class="btn btn-emerald btn-sm" id="applyPhotoBtn" style="width:100%;">✅ اعمال در محاسبه‌گر</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CALIBRATED RULER -->
+    <section class="panel" id="tab-ruler">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📏 خط‌کش واقعی کالیبره‌شده روی صفحه نمایش</h2>
+          <span class="badge badge-amber" id="ppiBadge">کالیبره با کارت بانکی</span>
+        </div>
+
+        <div class="ruler-stage">
+          <p style="margin:0 0 8px; font-size:0.82rem; color:var(--muted);">
+            ۱. یک <b>کارت بانکی واقعی</b> (طول دقیق ۸۵.۶ میلی‌متر) را روی کادر زیر بگذارید و اسلایدر را طوری تنظیم کنید که عرض کادر دقیقاً هم‌اندازه کارت شود:
+          </p>
+          <div class="card-cal-box" id="calCardBox" style="width:324px;">
+            <span>💳 جایگاه کارت بانکی واقعی</span>
+            <span style="font-size:0.72rem; color:var(--primary); margin-top:4px;">طول استاندارد: ۸۵.۶ میلی‌متر</span>
+          </div>
+          <div class="range-row">
+            <button type="button" class="btn btn-sm" id="calMinus">−</button>
+            <input type="range" id="pxPerMmSlider" min="2.0" max="8.5" step="0.02" value="3.78" />
+            <button type="button" class="btn btn-sm" id="calPlus">+</button>
+            <span class="badge" id="pxPerMmReadout">3.78 px/mm</span>
+          </div>
+
+          <p style="margin:14px 0 6px; font-size:0.82rem; color:var(--muted);">
+            ۲. نشانگر <b>آبی (پاشنه)</b> و نشانگر <b>زرد (انگشت)</b> را روی خط‌کش بکشید تا طول دقیق (تا سقف عرض صفحه یا طول بخش‌بندی‌شده) اندازه گرفته شود:
+          </p>
+          <div class="ruler-canvas-box">
+            <canvas id="rulerCanvas"></canvas>
+          </div>
+
+          <div class="sizes-grid" style="margin-top:12px;">
+            <div class="size-box highlight">
+              <div class="sb-k">فاصله دو نشانگر (mm)</div>
+              <div class="sb-v" id="rulerMmOut">120.0 mm</div>
+            </div>
+            <div class="size-box">
+              <div class="sb-k">فاصله (سانتی‌متر)</div>
+              <div class="sb-v" id="rulerCmOut">12.00 cm</div>
+            </div>
+            <div class="size-box">
+              <div class="sb-k">نکته برای موبایل</div>
+              <div class="sb-v" style="font-size:0.74rem; color:var(--muted);">برای پای بزرگسال، ابزار «با عکس» دقیق‌تر است</div>
+            </div>
+            <div class="size-box" style="display:flex; align-items:center; justify-content:center;">
+              <button type="button" class="btn btn-emerald btn-sm" id="applyRulerBtn" style="width:100%;">✅ ارسال به محاسبه‌گر</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: FAMILY PROFILES -->
+    <section class="panel" id="tab-profiles">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">👨‍👩‍👧 مدیریت پروفایل‌های اعضای خانواده</h2>
+          <span class="badge" id="profCountBadge">۰ پروفایل</span>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" class="search-input" id="profileNameInput" placeholder="نام پروفایل جدید (مثلاً: خودم، مامان، بابا...)" />
+          <button type="button" class="btn btn-primary" id="saveProfileBtn">💾 ذخیره اندازه فعلی</button>
+          <button type="button" class="btn" id="copySummaryBtn">📋 کپی خلاصه سایز</button>
+        </div>
+
+        <div class="profiles-list" id="profilesList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- iOS / Manual PWA Install Guide Modal -->
+  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal">
+      <h3 id="installModalTitle">📲 نصب اپلیکیشن روی دستگاه شما</h3>
+      <p style="margin:0; font-size:0.84rem; color:var(--muted);" id="installModalIntro">
+        این برنامه یک وب‌اپلیکیشن پیشرفته (PWA) است و بدون نیاز به فروشگاه اپ، روی گوشی و کامپیوتر نصب و به‌صورت آفلاین اجرا می‌شود:
+      </p>
+      <ol class="step-list">
+        <li><b>در آیفون و آیپد (Safari):</b> دکمه <b>Share</b> (مربع با فلش رو به بالا در پایین صفحه) را بزنید و گزینه <b>Add to Home Screen</b> را انتخاب کنید.</li>
+        <li><b>در اندروید (Chrome):</b> روی منوی سه نقطه بالا بزنید و گزینه <b>Install app</b> یا <b>Add to Home screen</b> را بزنید.</li>
+        <li><b>در ویندوز و مک (Chrome / Edge):</b> روی آیکون نصب در سمت راست نوار آدرس کلیک کنید.</li>
+      </ol>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-primary" id="closeModalBtn">متوجه شدم</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       1. BRANDS DATABASE (48 Researched Iranian & Global Brands)
+       offsetMm: positive means brand runs SMALL/SNUG (need more insole room),
+                 negative means brand runs LARGE/ROOMY (can size down slightly)
+       ============================================================ */
+    const BRANDS = [
+      // 12 Authentic Iranian Brands
+      { name: "چرم مشهد", en: "Mashhad Leather", cat: "iran", sub: "formal", offset: -1.5, half: false, tip: "قالب استاندارد ایرانی (ISIRI) با چرم طبیعی؛ در مدل‌های رسمی نوک‌کشیده نیم سایز جا باز می‌کند." },
+      { name: "نوین چرم", en: "Novin Charm", cat: "iran", sub: "formal", offset: -1.0, half: false, tip: "قالب متعادل ایرانی؛ برای پای پهن در مدل‌های کالج، سایز دقیق یا یک سایز بالاتر راحت‌تر است." },
+      { name: "چرم درسا", en: "Dorsa Leather", cat: "iran", sub: "formal", offset: 0.0, half: false, tip: "قالب استاندارد اروپایی-ایرانی؛ چرم نرم و منطبق با سایز اصلی پا." },
+      { name: "چرم مارال", en: "Maral Leather", cat: "iran", sub: "formal", offset: -1.0, half: false, tip: "پنجه نسبتاً راحت و سازگار با پاقلمی ایرانی؛ انتخاب سایز محاسبه‌شده ایده‌آل است." },
+      { name: "چرم شیفر", en: "Shifer Leather", cat: "iran", sub: "formal", offset: 0.5, half: false, tip: "قالب کمی جمع‌تر در مدل‌های کلاسیک؛ برای پاهای پهن نیم تا یک سایز بالاتر توصیه می‌شود." },
+      { name: "کفش شیما", en: "Shima Shoes", cat: "iran", sub: "sport", offset: 0.0, half: false, tip: "کاملاً منطبق بر استاندارد ملی ایران (ISIRI) در مدل‌های ورزشی و روزمره." },
+      { name: "تن‌تاک", en: "TanTak", cat: "iran", sub: "sport", offset: 1.0, half: false, tip: "قالب ورزشی فیت؛ برای پیاده‌روی طولانی و جوراب ضخیم، سایز بزرگ‌تر انتخاب مطمئن‌تری است." },
+      { name: "کفش پاما", en: "Pama Shoes", cat: "iran", sub: "casual", offset: 0.0, half: false, tip: "قالب استاندارد ایرانی با پنجه راحت برای استفاده روزمره و مدارس." },
+      { name: "کفش ملی", en: "Melli Shoes", cat: "iran", sub: "casual", offset: -0.5, half: false, tip: "قالب کلاسیک ایرانی با پنجه جادار و مناسب پاهای متوسط تا پهن." },
+      { name: "پاندورا ایران", en: "Pandora Iran", cat: "iran", sub: "formal", offset: 0.5, half: false, tip: "قالب ظریف‌تر به‌ویژه در مدل‌های زنانه؛ اگر بین دو سایز هستید سایز بالاتر را بگیرید." },
+      { name: "چرم دست‌دوز تبریز", en: "Tabriz Handmade", cat: "iran", sub: "formal", offset: -2.0, half: false, tip: "قالب سنتی جادار با چرم ضخیم که پس از چند روز فرم پا را می‌گیرد." },
+      { name: "مروج", en: "Merooj", cat: "iran", sub: "sport", offset: 1.5, half: false, tip: "قالب ورزشی جمع‌وجور؛ در کفش‌های فوتسال و رانینگ سایز دقیق یا کمی آزادتر بگیرید." },
+
+      // 36 Global Brands
+      { name: "نایک", en: "Nike", cat: "sport", sub: "sport", offset: 2.0, half: true, tip: "نایک معمولاً کمی فیت و باریک است؛ در مدل‌های Air Max و رانینگ نیم سایز بالاتر راحت‌تر است." },
+      { name: "آدیداس", en: "Adidas", cat: "sport", sub: "sport", offset: 1.0, half: true, tip: "سیستم EU آدیداس گام‌های ۱/۳ و ۲/۳ دارد؛ مدل‌های Ultraboost فیت و Stan Smith استاندارد هستند." },
+      { name: "ایر جردن", en: "Air Jordan", cat: "casual", sub: "casual", offset: 0.5, half: true, tip: "قالب نزدیک به سایز واقعی (True to Size)؛ در Jordan 1 برای پنجه پهن نیم سایز بالاتر بهتر است." },
+      { name: "پوما", en: "Puma", cat: "sport", sub: "sport", offset: 1.5, half: true, tip: "قالب اروپایی کمی باریک‌تر در پنجه؛ برای پای پهن نیم سایز اضافه کنید." },
+      { name: "نیوبالانس", en: "New Balance", cat: "sport", sub: "sport", offset: 0.0, half: true, tip: "بهترین برند برای تنوع پهنا (D / 2E / 4E)؛ مدل‌های 574 و 990 بسیار دقیق و راحت‌اند." },
+      { name: "اسیکس", en: "ASICS", cat: "sport", sub: "sport", offset: 1.5, half: true, tip: "در کفش‌های دویدن (Kayano/Nimbus) نیم سایز بزرگ‌تر برای انبساط انگشتان پیشنهاد می‌شود." },
+      { name: "اسکچرز", en: "Skechers", cat: "casual", sub: "casual", offset: -1.5, half: true, tip: "پنجه جادار (Relaxed Fit) و کفی نرم؛ معمولاً دقیق یا نیم سایز راحت‌تر از نایک است." },
+      { name: "ریبوک", en: "Reebok", cat: "sport", sub: "sport", offset: 0.0, half: true, tip: "قالب استاندارد آمریکایی؛ در مدل‌های Classic و Nano بسیار منطبق با سایز براناک است." },
+      { name: "آندر آرمور", en: "Under Armour", cat: "sport", sub: "sport", offset: 2.0, half: true, tip: "قالب ورزشی فیت و کمی کوتاه؛ به‌خصوص برای پای پهن نیم سایز بالاتر بگیرید." },
+      { name: "هوکا", en: "Hoka", cat: "sport", sub: "sport", offset: 0.5, half: true, tip: "قالب استاندارد با کفی ضخیم؛ در صورت پهنای زیاد نسخه Wide (2E) را انتخاب کنید." },
+      { name: "بروکس", en: "Brooks", cat: "sport", sub: "sport", offset: 0.5, half: true, tip: "پنجه گرد و ارگونومیک برای دویدن؛ در مدل Ghost و Glycerin دقیقاً مطابق سایز رانینگ است." },
+      { name: "ساکونی", en: "Saucony", cat: "sport", sub: "sport", offset: 1.0, half: true, tip: "قالب متعادل با پاشنه محکم؛ برای دویدن طولانی نیم سایز فضای پنجه را حفظ کنید." },
+      { name: "میزانو", en: "Mizuno", cat: "sport", sub: "sport", offset: 1.0, half: true, tip: "قالب ژاپنی دقیق با پنجه نسبتاً راحت؛ بر مبنای سانتی‌متر (JP) دقیق‌ترین انتخاب را می‌دهد." },
+      { name: "آن رانینگ", en: "On Running", cat: "sport", sub: "sport", offset: 1.5, half: true, tip: "مدل‌های Cloud کمی فیت هستند؛ برای استفاده روزمره یا دویدن نیم سایز بالاتر عالی است." },
+      { name: "سالومون", en: "Salomon", cat: "outdoor", sub: "outdoor", offset: 1.5, half: true, tip: "قالب تخصصی تریل و کوهنوردی با میانه پای فیت؛ با جوراب کوهنوردی نیم سایز بزرگ‌تر بگیرید." },
+      { name: "مرل", en: "Merrell", cat: "outdoor", sub: "outdoor", offset: -0.5, half: true, tip: "پنجه جادار و راحت برای پیمایش طولانی؛ مدل Moab کاملاً مطابق سایز واقعی است." },
+      { name: "کلمبیا", en: "Columbia", cat: "outdoor", sub: "outdoor", offset: 0.5, half: true, tip: "قالب استاندارد فضای باز؛ در بوت‌های ضدآب زمستانی فضای جوراب ضخیم را لحاظ کنید." },
+      { name: "نورث فیس", en: "The North Face", cat: "outdoor", sub: "outdoor", offset: 1.0, half: true, tip: "قالب نسبتاً فیت در مدل‌های کوهنوردی؛ بین دو سایز، سایز بزرگ‌تر را بردارید." },
+      { name: "لی‌نینگ", en: "Li-Ning", cat: "sport", sub: "sport", offset: 1.5, half: true, tip: "بر مبنای میلی‌متر (CN/CM) انتخاب کنید؛ قالب ورزشی کمی فیت‌تر از استاندارد اروپا." },
+      { name: "آنتا", en: "Anta", cat: "sport", sub: "sport", offset: 1.0, half: true, tip: "قالب آسیایی با پنجه خوب؛ معیار اصلی خرید در آنتا طول سانتی‌متر داخل جعبه است." },
+      { name: "فیلا", en: "Fila", cat: "casual", sub: "casual", offset: 2.0, half: false, tip: "مدل‌های چانکی (Disruptor) معمولاً نیم تا یک سایز کوچک‌تر از استاندارد هستند." },
+      { name: "کاپا", en: "Kappa", cat: "casual", sub: "casual", offset: 1.0, half: false, tip: "قالب ایتالیایی نسبتاً باریک؛ برای پاهای پهن یک سایز بالاتر راحت‌تر است." },
+      { name: "دیادورا", en: "Diadora", cat: "sport", sub: "sport", offset: 0.5, half: true, tip: "قالب استاندارد ایتالیایی؛ در مدل‌های رترو بسیار نزدیک به سایز واقعی پا است." },
+      { name: "لوتو", en: "Lotto", cat: "sport", sub: "sport", offset: 1.0, half: false, tip: "قالب ورزشی فیت؛ در کفش‌های تنیس و فوتسال کمی چسبان طراحی می‌شود." },
+      { name: "کانورس", en: "Converse", cat: "casual", sub: "casual", offset: -4.5, half: true, tip: "مدل Chuck Taylor به‌طور معروف نیم سایز بزرگ است (قالب کشیده)؛ نیم سایز پایین‌تر بگیرید." },
+      { name: "ونس", en: "Vans", cat: "casual", sub: "casual", offset: 0.0, half: true, tip: "مدل‌های Old Skool و Authentic دقیقاً مطابق سایز واقعی (True to Size) هستند." },
+      { name: "لاکوست", en: "Lacoste", cat: "casual", sub: "casual", offset: 0.5, half: true, tip: "قالب فرانسوی نسبتاً کشیده و ظریف؛ برای پنجه پهن نیم سایز بالاتر مناسب‌تر است." },
+      { name: "تامی هیلفیگر", en: "Tommy Hilfiger", cat: "casual", sub: "casual", offset: 0.0, half: false, tip: "قالب استاندارد اروپایی-آمریکایی در کتانی‌های روزمره." },
+      { name: "زارا", en: "Zara", cat: "casual", sub: "casual", offset: -0.5, half: false, tip: "فاقد نیم‌سایز است؛ در کتانی‌ها استاندارد و در کفش‌های رسمی کمی کشیده است." },
+      { name: "پول اند بیر", en: "Pull&Bear", cat: "casual", sub: "casual", offset: 0.0, half: false, tip: "قالب استاندارد اروپایی بدون نیم‌سایز؛ مطابق سایز EU محاسبه‌شده انتخاب کنید." },
+      { name: "کروکس", en: "Crocs", cat: "casual", sub: "casual", offset: -2.0, half: false, tip: "قالب بسیار جادار (Roomy Fit)؛ اگر بین دو سایز هستید معمولاً سایز پایین‌تر بهتر است." },
+      { name: "بیرکن‌استاک", en: "Birkenstock", cat: "casual", sub: "casual", offset: -3.0, half: false, tip: "قالب EU آن کمی بزرگ‌تر از عرف است؛ نسخه Regular برای پای معمولی/پهن و Narrow برای پای باریک." },
+      { name: "تیمبرلند", en: "Timberland", cat: "outdoor", sub: "outdoor", offset: -4.0, half: true, tip: "بوت‌های ۶ اینچی تیمبرلند نیم سایز بزرگ هستند؛ معمولاً نیم سایز کمتر از کتانی می‌خورد." },
+      { name: "دکتر مارتنز", en: "Dr. Martens", cat: "outdoor", sub: "outdoor", offset: -2.5, half: false, tip: "فاقد نیم‌سایز و با پنجه نسبتاً آزاد؛ اگر بین دو سایز هستید معمولاً سایز پایین‌تر توصیه می‌شود." },
+      { name: "کلارکس", en: "Clarks", cat: "formal", sub: "formal", offset: -2.5, half: true, tip: "قالب انگلیسی راحت؛ مدل‌های Desert Boot و رسمی اغلب نیم سایز آزادتر هستند." },
+      { name: "اکو", en: "ECCO", cat: "formal", sub: "formal", offset: -1.5, half: false, tip: "قالب آناتومیک اسکاندیناوی بسیار راحت؛ منطبق بر EU و مناسب پای متوسط تا پهن." },
+      { name: "کاترپیلار", en: "CAT / Caterpillar", cat: "outdoor", sub: "outdoor", offset: -2.5, half: true, tip: "بوت‌های کار و ایمنی پنجه جادار دارند؛ با جوراب معمولی نیم سایز پایین‌تر، با ضخیم سایز دقیق." },
+      { name: "جئوکس", en: "Geox", cat: "formal", sub: "formal", offset: 0.0, half: false, tip: "قالب استاندارد ایتالیایی با تهویه کفی؛ کاملاً مطابق سایز اروپایی محاسبه‌شده." }
+    ];
+
+    /* ============================================================
+       2. ANATOMICAL PROFILES & CALCULATION ENGINE (ISO/TS 19407)
+       ============================================================ */
+    const ANAT_PROFILES = {
+      iran: {
+        label: "ایرانی / آریایی (ISIRI)",
+        lenAdj: 1.0,
+        widthBias: 1.5,
+        note: "الگوی آناتومیک ایرانی (استاندارد ISIRI / فلات ایران) با لحاظ‌کردن روی پای نسبتاً بلندتر و پنجه متعادل تا نیمه‌پهن، بهترین راحتی بدون فشار روی پنجه را ارائه می‌دهد."
+      },
+      us: {
+        label: "آمریکایی (Brannock)",
+        lenAdj: 0.0,
+        widthBias: 0.0,
+        note: "استاندارد براناک آمریکا (گام ۸.۴۶ میلی‌متر در هر سایز کامل) با مرجع پهنای D برای مردانه و B برای زنانه."
+      },
+      uk: {
+        label: "انگلیسی (UK Last)",
+        lenAdj: 0.5,
+        widthBias: -1.0,
+        note: "قالب کلاسیک بریتانیا معمولاً پاشنه جمع‌تر و پنجه کمی کشیده‌تری دارد؛ مناسب کفش‌های چرم و کلاسیک."
+      },
+      eu: {
+        label: "اروپایی (Paris Point)",
+        lenAdj: 0.0,
+        widthBias: 0.0,
+        note: "استاندارد بین‌المللی ISO/TS 19407 مبتنی بر Paris Point (دقیقاً ۶.۶۶۷ میلی‌متر برای هر سایز کامل اروپا)."
+      },
+      asia: {
+        label: "شرق آسیا (JP / CN)",
+        lenAdj: 1.5,
+        widthBias: 2.0,
+        note: "قالب ژاپنی و چینی با پنجه پهن‌تر و مچ کوتاه‌تر؛ مبنای اصلی خرید در این استاندارد طول مستقیم به سانتی‌متر (JP) است."
+      },
+      wide: {
+        label: "قالب ورزشی پهن (Wide)",
+        lenAdj: 2.0,
+        widthBias: 3.5,
+        note: "بهینه‌شده برای پاهای پهن (2E/4E) و فعالیت‌های سنگین که پا تا ۴ میلی‌متر حین تمرین منبسط می‌شود."
+      }
+    };
+
+    const SHOE_ALLOWANCE = {
+      casual: 10.0,
+      running: 13.0,
+      formal: 9.0,
+      boot: 14.0,
+      sandal: 6.0
+    };
+
+    let state = {
+      unit: 'mm',
+      anat: 'iran',
+      brandCat: 'all',
+      brandQuery: '',
+      latestCalc: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function toMm(val) {
+      const n = parseFloat(val);
+      if (isNaN(n)) return 0;
+      return state.unit === 'cm' ? n * 10 : n;
+    }
+
+    function fmtLen(mm) {
+      return state.unit === 'cm' ? (mm / 10).toFixed(2) : mm.toFixed(1);
+    }
+
+    function roundHalf(n) {
+      return Math.round(n * 2) / 2;
+    }
+
+    function fmtSize(n) {
+      return Number.isInteger(n) ? String(n) : n.toFixed(1);
+    }
+
+    function calcWidthGrade(lengthMm, widthMm, gender, anatKey) {
+      // Expected average width ratio based on anthropometry
+      const baseRatio = gender === 'women' ? 0.368 : (gender === 'kids' ? 0.385 : 0.382);
+      const expected = lengthMm * baseRatio + (ANAT_PROFILES[anatKey].widthBias * 0.4);
+      const diff = widthMm - expected;
+      if (diff <= -6) return { code: gender === 'women' ? '2A' : 'B', label: 'باریک (Narrow)', addMm: -1.0, fit: 'کمی باریک' };
+      if (diff < 4.5) return { code: gender === 'women' ? 'B' : 'D', label: 'معمولی (Standard)', addMm: 0.0, fit: 'متعادل و ایده‌آل' };
+      if (diff < 10.5) return { code: gender === 'women' ? 'D' : '2E', label: 'پهن (Wide)', addMm: 2.5, fit: 'نیازمند پنجه پهن' };
+      return { code: gender === 'women' ? '2E' : '4E', label: 'خیلی پهن (Extra Wide)', addMm: 4.5, fit: 'نیازمند قالب Wide' };
+    }
+
+    function calculateAll() {
+      const rMm = Math.max(90, Math.min(360, toMm($('rightFoot').value) || 265));
+      const lMm = Math.max(90, Math.min(360, toMm($('leftFoot').value) || rMm));
+      const maxFoot = Math.max(rMm, lMm);
+      const diffFeet = Math.abs(rMm - lMm);
+
+      // Asymmetry warning
+      const asymEl = $('asymAlert');
+      if (diffFeet >= 4.0) {
+        asymEl.classList.add('show');
+        $('asymText').textContent = `اختلاف طول دو پای شما ${diffFeet.toFixed(1)} میلی‌متر است (${rMm > lMm ? 'پای راست' : 'پای چپ'} بزرگ‌تر است). محاسبه بر مبنای پای بزرگ‌تر انجام شد تا انگشتان تحت فشار قرار نگیرند.`;
+      } else {
+        asymEl.classList.remove('show');
+      }
+
+      const rawW = toMm($('footWidth').value);
+      const widthMm = rawW >= 40 ? rawW : maxFoot * 0.38;
+      const gender = $('gender').value;
+      const shoeType = $('shoeType').value;
+      const sockMm = parseFloat($('sockType').value) || 0;
+      const instep = $('instep').value;
+      const arch = $('archType').value;
+      const anat = ANAT_PROFILES[state.anat];
+
+      const wInfo = calcWidthGrade(maxFoot, widthMm, gender, state.anat);
+      const instepMm = instep === 'high' ? 2.0 : (instep === 'low' ? -0.5 : 0);
+      const archMm = arch === 'flat' ? 2.0 : 0;
+      const toeAllow = SHOE_ALLOWANCE[shoeType] || 10.0;
+
+      // Effective insole length (mm)
+      const insoleMm = maxFoot + toeAllow + sockMm + instepMm + archMm + anat.lenAdj + (wInfo.addMm * 0.5);
+
+      // ISO/TS 19407 conversions
+      // Paris Point: EU = (insoleMm + 2) / 6.6667 (standard last length ~ foot + 13.3mm -> (foot + 15) / 6.667)
+      const euExact = (insoleMm + 3.5) / 6.6667;
+      const euSize = roundHalf(euExact);
+
+      // IR (ISIRI) aligns closely with integer EU for Iranian standard footwear
+      const irSize = Math.round(euExact + (state.anat === 'iran' ? 0.15 : 0));
+
+      // Mondopoint & JP (cm)
+      const mpMm = Math.round((maxFoot + sockMm + (wInfo.addMm > 2 ? 2 : 0)) / 5) * 5;
+      const jpCm = (mpMm / 10).toFixed(1);
+      const cnMm = Math.round(maxFoot / 5) * 5;
+
+      // US & UK (Brannock 1/3 inch = 8.4667 mm per full size)
+      const baseFootEff = maxFoot + sockMm + (toeAllow - 10) * 0.35 + instepMm * 0.5 + archMm * 0.5 + wInfo.addMm * 0.4;
+      let usRaw, ukRaw;
+      if (gender === 'men') {
+        usRaw = (baseFootEff / 25.4) * 3 - 22.0;
+        ukRaw = usRaw - 1.0;
+      } else if (gender === 'women') {
+        usRaw = (baseFootEff / 25.4) * 3 - 21.0;
+        ukRaw = usRaw - 2.0;
+      } else {
+        // Kids / Youth
+        usRaw = (baseFootEff / 25.4) * 3 - 11.5;
+        if (usRaw > 13.5) usRaw = usRaw - 13.0; // Youth transition
+        ukRaw = Math.max(1, usRaw - 0.5);
+      }
+
+      const usSize = Math.max(1, roundHalf(usRaw));
+      const ukSize = Math.max(1, roundHalf(ukRaw));
+      const clearance = insoleMm - maxFoot;
+
+      state.latestCalc = {
+        rMm, lMm, maxFoot, widthMm, gender, shoeType, insoleMm,
+        euExact, euSize, irSize, usSize, ukSize, jpCm, mpMm, cnMm,
+        wInfo, clearance, anatKey: state.anat
+      };
+
+      // Update UI
+      $('resMainEU').textContent = fmtSize(irSize) + (euSize !== irSize ? ` (${fmtSize(euSize)} EU)` : '');
+      $('resInsoleNote').textContent = `طول کفی مناسب: ${insoleMm.toFixed(1)} میلی‌متر (${(insoleMm / 10).toFixed(2)} سانتی‌متر)`;
+      $('resIR').textContent = irSize;
+      $('resEU').textContent = fmtSize(euSize);
+      $('resUS').textContent = fmtSize(usSize);
+      $('resUK').textContent = fmtSize(ukSize);
+      $('resJP').textContent = jpCm;
+      $('resMP').textContent = mpMm;
+      $('resCN').textContent = cnMm;
+      $('resWidthCode').textContent = wInfo.code;
+      $('widthBadge').textContent = `پهنا: ${wInfo.code} (${wInfo.label})`;
+      $('fitAdviceShort').textContent = wInfo.fit;
+      $('anatNoteText').textContent = anat.note;
+
+      // Update Live SVG
+      updateSvg(maxFoot, insoleMm, clearance, wInfo);
+      // Update Brands Grid
+      renderBrands();
+    }
+
+    function updateSvg(footMm, insoleMm, clearance, wInfo) {
+      const ratio = Math.min(0.96, Math.max(0.76, footMm / insoleMm));
+      const insoleLeft = 32, insoleRight = 334;
+      const insoleSpan = insoleRight - insoleLeft;
+      const footRight = Math.round(insoleLeft + 8 + (insoleSpan - 12) * ratio);
+
+      // Width scaling for visual feedback
+      const wScale = wInfo.addMm >= 4 ? 1.09 : (wInfo.addMm >= 2 ? 1.04 : (wInfo.addMm < 0 ? 0.91 : 0.98));
+      const topY = Math.round(75 - 26 * wScale);
+      const botY = Math.round(75 + 26 * wScale);
+      const midTop = Math.round(75 - 32 * wScale);
+      const midBot = Math.round(75 + 32 * wScale);
+
+      const dFoot = `M40 75 C40 ${topY + 4}, 72 ${topY}, 125 ${topY + 2} C185 ${topY + 3}, ${footRight - 42} ${midTop}, ${footRight - 10} ${topY + 12} C${footRight + 4} 64, ${footRight + 4} 86, ${footRight - 10} ${botY - 12} C${footRight - 42} ${midBot}, 185 ${botY - 3}, 125 ${botY - 2} C72 ${botY}, 40 ${botY - 4}, 40 75 Z`;
+      $('svgFoot').setAttribute('d', dFoot);
+
+      $('svgClearLine').setAttribute('x1', footRight);
+      $('svgClearLine').setAttribute('x2', insoleRight - 2);
+      $('svgClearDot1').setAttribute('cx', footRight);
+      $('svgClearDot2').setAttribute('cx', insoleRight - 2);
+      $('svgClearTxt').setAttribute('x', Math.round((footRight + insoleRight) / 2));
+      $('svgClearTxt').textContent = `+${clearance.toFixed(1)} mm`;
+      $('svgLenTxt').textContent = `طول پا: ${footMm.toFixed(1)} mm  |  کفی: ${insoleMm.toFixed(1)} mm`;
+
+      $('metaClearance').textContent = `${clearance.toFixed(1)} mm`;
+      $('metaMaxFoot').textContent = `${footMm.toFixed(1)} mm`;
+      $('metaWidthFit').textContent = wInfo.fit;
+    }
+
+    function renderBrands() {
+      if (!state.latestCalc) return;
+      const c = state.latestCalc;
+      const q = state.brandQuery.trim().toLowerCase();
+
+      const filtered = BRANDS.filter((b) => {
+        const catOk = state.brandCat === 'all' || b.cat === state.brandCat || b.sub === state.brandCat;
+        if (!catOk) return false;
+        if (!q) return true;
+        return b.name.toLowerCase().includes(q) || b.en.toLowerCase().includes(q) || b.tip.toLowerCase().includes(q);
+      });
+
+      $('brandCountBadge').textContent = `${filtered.length} از ${BRANDS.length} برند`;
+
+      const html = filtered.map((b) => {
+        const adjInsole = c.insoleMm + b.offset;
+        const euRaw = (adjInsole + 3.5) / 6.6667;
+        const euVal = b.half ? roundHalf(euRaw) : Math.round(euRaw);
+        const usShift = b.offset / 8.4667;
+        const usVal = Math.max(1, roundHalf(c.usSize + usShift));
+        const ukVal = Math.max(1, roundHalf(c.ukSize + usShift));
+        const cmVal = ((c.maxFoot + Math.max(0, b.offset * 0.5)) / 10).toFixed(1);
+
+        let fitTag = `<span class="badge badge-emerald">قالب استاندارد</span>`;
+        if (b.offset >= 1.5) fitTag = `<span class="badge badge-amber">کمی فیت/کوچک</span>`;
+        else if (b.offset <= -2.0) fitTag = `<span class="badge">قالب آزاد/بزرگ</span>`;
+
+        const flag = b.cat === 'iran' ? '🇮🇷 ' : '';
+        return `
+          <div class="brand-card">
+            <div class="brand-head">
+              <div>
+                <div class="brand-name">${flag}${b.name}</div>
+                <div class="brand-en">${b.en}</div>
+              </div>
+              ${fitTag}
+            </div>
+            <div class="brand-sizes">
+              <div><span>EU/IR</span><b>${fmtSize(euVal)}</b></div>
+              <div><span>US</span><b>${fmtSize(usVal)}</b></div>
+              <div><span>UK</span><b>${fmtSize(ukVal)}</b></div>
+              <div><span>CM</span><b>${cmVal}</b></div>
+            </div>
+            <div class="brand-tip">${b.tip}</div>
+          </div>
+        `;
+      }).join('');
+
+      $('brandsGrid').innerHTML = html || '<p style="color:var(--muted); grid-column:1/-1; text-align:center;">برندی با این جستجو پیدا نشد.</p>';
+    }
+
+    /* ============================================================
+       3. INTERACTIVE PHOTO MEASUREMENT WITH 3x MAGNIFIER LOUPE
+       ============================================================ */
+    const photoCanvas = $('photoCanvas');
+    const pCtx = photoCanvas.getContext('2d');
+    let photoImg = null;
+    let draggingPt = null;
+    let points = [
+      { id: 'r1', x: 140, y: 70, color: '#38bdf8', label: 'مرجع ۱' },
+      { id: 'r2', x: 140, y: 490, color: '#38bdf8', label: 'مرجع ۲' },
+      { id: 'l1', x: 510, y: 115, color: '#fbbf24', label: 'انگشت' },
+      { id: 'l2', x: 510, y: 485, color: '#fbbf24', label: 'پاشنه' },
+      { id: 'w1', x: 435, y: 230, color: '#34d399', label: 'پهنا ۱' },
+      { id: 'w2', x: 580, y: 230, color: '#34d399', label: 'پهنا ۲' }
+    ];
+
+    function buildSampleImage() {
+      const off = document.createElement('canvas');
+      off.width = 900;
+      off.height = 560;
+      const ctx = off.getContext('2d');
+
+      // Wood floor background
+      const bg = ctx.createLinearGradient(0, 0, 900, 560);
+      bg.addColorStop(0, '#1e293b');
+      bg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 900, 560);
+
+      // Subtle grid lines
+      ctx.strokeStyle = 'rgba(148,163,184,0.08)';
+      for (let x = 0; x < 900; x += 30) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 560); ctx.stroke(); }
+      for (let y = 0; y < 560; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(900, y); ctx.stroke(); }
+
+      // A4 Paper (height = 420px represents 297mm => 1.4141 px/mm, width = 297px)
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(100, 70, 297, 420);
+      ctx.restore();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(100, 70, 297, 420);
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('A4 Paper', 248, 268);
+      ctx.font = '15px sans-serif';
+      ctx.fillText('297 × 210 mm', 248, 294);
+
+      // Realistic foot silhouette beside paper (~265mm = 374px tall, ~101mm = 143px wide)
+      ctx.save();
+      ctx.fillStyle = '#e2b49a';
+      ctx.strokeStyle = '#9a6b52';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      // Heel at y=485, top toe at y=111
+      ctx.moveTo(510, 485);
+      ctx.bezierCurveTo(465, 485, 455, 430, 462, 360);
+      ctx.bezierCurveTo(465, 300, 436, 250, 442, 195);
+      ctx.bezierCurveTo(448, 130, 485, 111, 515, 114);
+      ctx.bezierCurveTo(555, 118, 584, 175, 582, 235);
+      ctx.bezierCurveTo(578, 305, 558, 365, 556, 430);
+      ctx.bezierCurveTo(554, 470, 540, 485, 510, 485);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Toes accents
+      const toes = [[482, 128, 16, 20], [512, 126, 13, 18], [536, 138, 11, 16], [556, 155, 10, 14], [571, 178, 9, 12]];
+      toes.forEach(([tx, ty, rx, ry]) => {
+        ctx.beginPath();
+        ctx.ellipse(tx, ty, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#ecc3ab';
+        ctx.fill();
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      const img = new Image();
+      img.onload = () => {
+        photoImg = img;
+        resetPhotoPoints();
+      };
+      img.src = off.toDataURL('image/png');
+    }
+
+    function resetPhotoPoints() {
+      const w = photoCanvas.width, h = photoCanvas.height;
+      points = [
+        { id: 'r1', x: w * 0.111, y: h * 0.125, color: '#38bdf8', label: 'مرجع ۱' },
+        { id: 'r2', x: w * 0.111, y: h * 0.875, color: '#38bdf8', label: 'مرجع ۲' },
+        { id: 'l1', x: w * 0.566, y: h * 0.20, color: '#fbbf24', label: 'انگشت' },
+        { id: 'l2', x: w * 0.566, y: h * 0.866, color: '#fbbf24', label: 'پاشنه' },
+        { id: 'w1', x: w * 0.491, y: h * 0.41, color: '#34d399', label: 'پهنا ۱' },
+        { id: 'w2', x: w * 0.647, y: h * 0.41, color: '#34d399', label: 'پهنا ۲' }
+      ];
+      drawPhotoCanvas();
+    }
+
+    function dist(a, b) {
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    function getPhotoMeasurements() {
+      const refMm = parseFloat($('refObjSelect').value) || 297;
+      const refPx = Math.max(10, dist(points[0], points[1]));
+      const pxPerMm = refPx / refMm;
+      const footLenMm = dist(points[2], points[3]) / pxPerMm;
+      const footWidMm = dist(points[4], points[5]) / pxPerMm;
+      return { pxPerMm, footLenMm, footWidMm };
+    }
+
+    function drawPhotoCanvas(activePt = null) {
+      const w = photoCanvas.width, h = photoCanvas.height;
+      pCtx.clearRect(0, 0, w, h);
+
+      if (photoImg) {
+        // Fit image preserving aspect ratio
+        const scale = Math.min(w / photoImg.width, h / photoImg.height);
+        const dw = photoImg.width * scale;
+        const dh = photoImg.height * scale;
+        const dx = (w - dw) / 2;
+        const dy = (h - dh) / 2;
+        pCtx.drawImage(photoImg, dx, dy, dw, dh);
+      }
+
+      // Draw connecting lines
+      const pairs = [[0, 1, '#38bdf8'], [2, 3, '#fbbf24'], [4, 5, '#34d399']];
+      pairs.forEach(([i, j, col]) => {
+        pCtx.save();
+        pCtx.strokeStyle = col;
+        pCtx.lineWidth = 3;
+        pCtx.setLineDash([7, 5]);
+        pCtx.beginPath();
+        pCtx.moveTo(points[i].x, points[i].y);
+        pCtx.lineTo(points[j].x, points[j].y);
+        pCtx.stroke();
+        pCtx.restore();
+      });
+
+      // Draw handles
+      points.forEach((pt) => {
+        pCtx.save();
+        pCtx.beginPath();
+        pCtx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
+        pCtx.fillStyle = pt.color;
+        pCtx.fill();
+        pCtx.lineWidth = 3;
+        pCtx.strokeStyle = '#0f172a';
+        pCtx.stroke();
+
+        // Inner dot
+        pCtx.beginPath();
+        pCtx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+        pCtx.fillStyle = '#0f172a';
+        pCtx.fill();
+
+        // Tag
+        pCtx.font = 'bold 12px sans-serif';
+        pCtx.fillStyle = 'rgba(15,23,42,0.82)';
+        pCtx.fillRect(pt.x + 14, pt.y - 11, 48, 20);
+        pCtx.fillStyle = '#fff';
+        pCtx.textAlign = 'center';
+        pCtx.fillText(pt.label, pt.x + 38, pt.y + 3);
+        pCtx.restore();
+      });
+
+      // 3x Magnifier Loupe while dragging
+      if (activePt) {
+        const loupeR = 68;
+        const zoom = 3;
+        let lx = activePt.x < w / 2 ? w - loupeR - 20 : loupeR + 20;
+        let ly = loupeR + 20;
+
+        pCtx.save();
+        pCtx.beginPath();
+        pCtx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+        pCtx.clip();
+        pCtx.fillStyle = '#020617';
+        pCtx.fillRect(lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2);
+
+        // Draw zoomed canvas snapshot around point
+        const srcSize = (loupeR * 2) / zoom;
+        pCtx.drawImage(
+          photoCanvas,
+          activePt.x - srcSize / 2,
+          activePt.y - srcSize / 2,
+          srcSize,
+          srcSize,
+          lx - loupeR,
+          ly - loupeR,
+          loupeR * 2,
+          loupeR * 2
+        );
+
+        // Crosshair
+        pCtx.strokeStyle = activePt.color;
+        pCtx.lineWidth = 1.8;
+        pCtx.beginPath();
+        pCtx.moveTo(lx - 18, ly); pCtx.lineTo(lx + 18, ly);
+        pCtx.moveTo(lx, ly - 18); pCtx.lineTo(lx, ly + 18);
+        pCtx.stroke();
+        pCtx.restore();
+
+        // Loupe ring
+        pCtx.beginPath();
+        pCtx.arc(lx, ly, loupeR, 0, Math.PI * 2);
+        pCtx.lineWidth = 4;
+        pCtx.strokeStyle = activePt.color;
+        pCtx.stroke();
+      }
+
+      const m = getPhotoMeasurements();
+      $('photoLenOut').textContent = `${m.footLenMm.toFixed(1)} mm`;
+      $('photoWidOut').textContent = `${m.footWidMm.toFixed(1)} mm`;
+      $('photoScaleOut').textContent = `${m.pxPerMm.toFixed(2)} px/mm`;
+    }
+
+    function getCanvasCoords(canvas, evt) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (evt.clientX - rect.left) * (canvas.width / rect.width),
+        y: (evt.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    photoCanvas.addEventListener('pointerdown', (e) => {
+      const pos = getCanvasCoords(photoCanvas, e);
+      let best = null, bestD = 34;
+      for (const pt of points) {
+        const d = dist(pos, pt);
+        if (d < bestD) { bestD = d; best = pt; }
+      }
+      if (best) {
+        draggingPt = best;
+        photoCanvas.setPointerCapture(e.pointerId);
+        drawPhotoCanvas(draggingPt);
+      }
+    });
+
+    photoCanvas.addEventListener('pointermove', (e) => {
+      if (!draggingPt) return;
+      const pos = getCanvasCoords(photoCanvas, e);
+      draggingPt.x = Math.max(4, Math.min(photoCanvas.width - 4, pos.x));
+      draggingPt.y = Math.max(4, Math.min(photoCanvas.height - 4, pos.y));
+      drawPhotoCanvas(draggingPt);
+    });
+
+    const endPhotoDrag = () => {
+      if (!draggingPt) return;
+      draggingPt = null;
+      drawPhotoCanvas();
+    };
+    photoCanvas.addEventListener('pointerup', endPhotoDrag);
+    photoCanvas.addEventListener('pointercancel', endPhotoDrag);
+
+    $('photoUpload').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          photoImg = img;
+          resetPhotoPoints();
+          showToast('تصویر بارگذاری شد؛ نقاط آبی، زرد و سبز را تنظیم کنید.');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('loadSamplePhotoBtn').addEventListener('click', () => {
+      $('refObjSelect').value = '297';
+      buildSampleImage();
+      showToast('تصویر نمونه A4 آماده شد!');
+    });
+    $('refObjSelect').addEventListener('change', () => drawPhotoCanvas());
+    $('resetPointsBtn').addEventListener('click', resetPhotoPoints);
+    $('applyPhotoBtn').addEventListener('click', () => {
+      const m = getPhotoMeasurements();
+      $('rightFoot').value = fmtLen(m.footLenMm);
+      $('leftFoot').value = fmtLen(m.footLenMm);
+      $('footWidth').value = fmtLen(m.footWidMm);
+      calculateAll();
+      switchTab('calc');
+      showToast(`ابعاد (${m.footLenMm.toFixed(1)} × ${m.footWidMm.toFixed(1)} mm) در محاسبه‌گر اعمال شد.`);
+    });
+
+    /* ============================================================
+       4. CALIBRATED DUAL-MARKER SCREEN RULER
+       ============================================================ */
+    const rulerCanvas = $('rulerCanvas');
+    const rCtx = rulerCanvas.getContext('2d');
+    let pxPerMm = parseFloat(localStorage.getItem('ssp_pxPerMm')) || 3.78;
+    let markerA = 20; // mm
+    let markerB = 140; // mm
+    let activeMarker = null;
+
+    function syncCalibrationUI() {
+      $('pxPerMmSlider').value = pxPerMm.toFixed(2);
+      $('pxPerMmReadout').textContent = `${pxPerMm.toFixed(2)} px/mm`;
+      $('calCardBox').style.width = `${Math.round(85.6 * pxPerMm)}px`;
+      localStorage.setItem('ssp_pxPerMm', pxPerMm.toFixed(3));
+      drawRuler();
+    }
+
+    function drawRuler() {
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = rulerCanvas.parentElement.clientWidth || 600;
+      const cssH = 170;
+      rulerCanvas.width = Math.round(cssW * dpr);
+      rulerCanvas.height = Math.round(cssH * dpr);
+      rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      rCtx.fillStyle = '#0f172a';
+      rCtx.fillRect(0, 0, cssW, cssH);
+
+      const padX = 16;
+      const maxMm = Math.floor((cssW - padX * 2) / pxPerMm);
+      markerA = Math.max(0, Math.min(maxMm, markerA));
+      markerB = Math.max(0, Math.min(maxMm, markerB));
+
+      // Shaded span
+      const xA = padX + markerA * pxPerMm;
+      const xB = padX + markerB * pxPerMm;
+      rCtx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+      rCtx.fillRect(Math.min(xA, xB), 0, Math.abs(xB - xA), cssH);
+
+      // Ticks
+      rCtx.strokeStyle = '#94a3b8';
+      rCtx.fillStyle = '#cbd5e1';
+      rCtx.font = '11px sans-serif';
+      rCtx.textAlign = 'center';
+
+      for (let mm = 0; mm <= maxMm; mm++) {
+        const x = padX + mm * pxPerMm;
+        const isCm = mm % 10 === 0;
+        const isHalf = mm % 5 === 0;
+        const th = isCm ? 34 : (isHalf ? 22 : 12);
+        rCtx.beginPath();
+        rCtx.moveTo(x, 0);
+        rCtx.lineTo(x, th);
+        rCtx.lineWidth = isCm ? 1.8 : 1;
+        rCtx.strokeStyle = isCm ? '#e2e8f0' : '#64748b';
+        rCtx.stroke();
+        if (isCm) rCtx.fillText(String(mm / 10), x, 48);
+      }
+
+      // Draw markers
+      const drawMarker = (x, col, text) => {
+        rCtx.strokeStyle = col;
+        rCtx.lineWidth = 3;
+        rCtx.beginPath();
+        rCtx.moveTo(x, 0);
+        rCtx.lineTo(x, cssH);
+        rCtx.stroke();
+
+        rCtx.fillStyle = col;
+        rCtx.beginPath();
+        rCtx.roundRect(x - 24, 96, 48, 32, 8);
+        rCtx.fill();
+        rCtx.fillStyle = '#0f172a';
+        rCtx.font = 'bold 12px sans-serif';
+        rCtx.fillText(text, x, 116);
+      };
+
+      drawMarker(xA, '#38bdf8', 'پاشنه');
+      drawMarker(xB, '#fbbf24', 'انگشت');
+
+      const spanMm = Math.abs(markerB - markerA);
+      $('rulerMmOut').textContent = `${spanMm.toFixed(1)} mm`;
+      $('rulerCmOut').textContent = `${(spanMm / 10).toFixed(2)} cm`;
+    }
+
+    rulerCanvas.addEventListener('pointerdown', (e) => {
+      const rect = rulerCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const padX = 16;
+      const xA = padX + markerA * pxPerMm;
+      const xB = padX + markerB * pxPerMm;
+      activeMarker = Math.abs(x - xA) < Math.abs(x - xB) ? 'A' : 'B';
+      rulerCanvas.setPointerCapture(e.pointerId);
+      updateRulerMarker(x);
+    });
+
+    rulerCanvas.addEventListener('pointermove', (e) => {
+      if (!activeMarker) return;
+      const rect = rulerCanvas.getBoundingClientRect();
+      updateRulerMarker(e.clientX - rect.left);
+    });
+
+    const endRulerDrag = () => { activeMarker = null; };
+    rulerCanvas.addEventListener('pointerup', endRulerDrag);
+    rulerCanvas.addEventListener('pointercancel', endRulerDrag);
+
+    function updateRulerMarker(x) {
+      const padX = 16;
+      const mm = Math.max(0, (x - padX) / pxPerMm);
+      if (activeMarker === 'A') markerA = Math.round(mm * 2) / 2;
+      else markerB = Math.round(mm * 2) / 2;
+      drawRuler();
+    }
+
+    $('pxPerMmSlider').addEventListener('input', (e) => {
+      pxPerMm = parseFloat(e.target.value);
+      syncCalibrationUI();
+    });
+    $('calMinus').addEventListener('click', () => { pxPerMm = Math.max(2.0, pxPerMm - 0.04); syncCalibrationUI(); });
+    $('calPlus').addEventListener('click', () => { pxPerMm = Math.min(8.5, pxPerMm + 0.04); syncCalibrationUI(); });
+    $('applyRulerBtn').addEventListener('click', () => {
+      const spanMm = Math.abs(markerB - markerA);
+      if (spanMm < 90) {
+        showToast('طول انتخاب‌شده کمتر از ۹۰ میلی‌متر است؛ برای پای بزرگسال از تب «با عکس» استفاده کنید.');
+        return;
+      }
+      $('rightFoot').value = fmtLen(spanMm);
+      $('leftFoot').value = fmtLen(spanMm);
+      calculateAll();
+      switchTab('calc');
+      showToast(`طول ${spanMm.toFixed(1)} mm در محاسبه‌گر ثبت شد.`);
+    });
+
+    /* ============================================================
+       5. FAMILY PROFILES (localStorage)
+       ============================================================ */
+    function loadProfiles() {
+      try { return JSON.parse(localStorage.getItem('ssp_profiles') || '[]'); }
+      catch { return []; }
+    }
+    function saveProfiles(list) {
+      localStorage.setItem('ssp_profiles', JSON.stringify(list));
+      renderProfiles();
+    }
+    function addCurrentProfile(customName) {
+      const c = state.latestCalc;
+      if (!c) return;
+      const name = (customName || $('profileNameInput').value || '').trim() || `پروفایل ${loadProfiles().length + 1}`;
+      const list = loadProfiles();
+      list.unshift({
+        id: Date.now(),
+        name,
+        date: new Date().toLocaleDateString('fa-IR'),
+        rMm: c.rMm,
+        lMm: c.lMm,
+        widthMm: c.widthMm,
+        gender: c.gender,
+        shoeType: c.shoeType,
+        anat: c.anatKey,
+        ir: c.irSize,
+        eu: c.euSize,
+        us: c.usSize,
+        uk: c.ukSize,
+        jp: c.jpCm
+      });
+      saveProfiles(list);
+      $('profileNameInput').value = '';
+      showToast(`پروفایل «${name}» ذخیره شد!`);
+    }
+
+    function renderProfiles() {
+      const list = loadProfiles();
+      $('profCountBadge').textContent = `${list.length} پروفایل`;
+      if (!list.length) {
+        $('profilesList').innerHTML = '<p style="color:var(--muted); grid-column:1/-1; text-align:center;">هنوز پروفایلی ذخیره نشده است. یک نام وارد کنید و اندازه فعلی را ذخیره نمایید.</p>';
+        return;
+      }
+      $('profilesList').innerHTML = list.map((p) => `
+        <div class="prof-card">
+          <div class="brand-head">
+            <div>
+              <div class="brand-name">${p.name}</div>
+              <div class="brand-en">ثبت: ${p.date} • طول پا: ${p.rMm.toFixed(1)} / ${p.lMm.toFixed(1)} mm</div>
+            </div>
+            <span class="badge badge-emerald">IR ${p.ir}</span>
+          </div>
+          <div class="brand-sizes">
+            <div><span>EU</span><b>${fmtSize(p.eu)}</b></div>
+            <div><span>US</span><b>${fmtSize(p.us)}</b></div>
+            <div><span>UK</span><b>${fmtSize(p.uk)}</b></div>
+            <div><span>JP</span><b>${p.jp}</b></div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="applyProfile(${p.id})">بارگذاری</button>
+            <button type="button" class="btn btn-sm" onclick="deleteProfile(${p.id})">🗑️ حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.applyProfile = (id) => {
+      const p = loadProfiles().find((x) => x.id === id);
+      if (!p) return;
+      $('rightFoot').value = fmtLen(p.rMm);
+      $('leftFoot').value = fmtLen(p.lMm);
+      $('footWidth').value = fmtLen(p.widthMm);
+      $('gender').value = p.gender;
+      $('shoeType').value = p.shoeType;
+      state.anat = p.anat || 'iran';
+      document.querySelectorAll('.anat-card').forEach((el) => el.classList.toggle('active', el.dataset.anat === state.anat));
+      calculateAll();
+      switchTab('calc');
+      showToast(`پروفایل «${p.name}» بارگذاری شد.`);
+    };
+
+    window.deleteProfile = (id) => {
+      saveProfiles(loadProfiles().filter((x) => x.id !== id));
+      showToast('پروفایل حذف شد.');
+    };
+
+    /* ============================================================
+       6. NAVIGATION, THEME, EVENTS & PWA REGISTRATION
+       ============================================================ */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tabId));
+      if (tabId === 'ruler') setTimeout(drawRuler, 30);
+      if (tabId === 'photo' && !photoImg) buildSampleImage();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Unit toggle (mm <-> cm)
+    document.querySelectorAll('.unit-toggle button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextUnit = btn.dataset.unit;
+        if (nextUnit === state.unit) return;
+        const r = toMm($('rightFoot').value);
+        const l = toMm($('leftFoot').value);
+        const w = toMm($('footWidth').value);
+        state.unit = nextUnit;
+        document.querySelectorAll('.unit-toggle button').forEach((b) => b.classList.toggle('active', b.dataset.unit === nextUnit));
+        const step = nextUnit === 'cm' ? '0.05' : '0.1';
+        ['rightFoot', 'leftFoot', 'footWidth'].forEach((id) => {
+          $(id).step = step;
+          $(id).min = nextUnit === 'cm' ? '9' : '90';
+          $(id).max = nextUnit === 'cm' ? '36' : '360';
+        });
+        $('rightFoot').value = fmtLen(r);
+        $('leftFoot').value = fmtLen(l);
+        $('footWidth').value = fmtLen(w);
+        ['uLbl1', 'uLbl2', 'uLbl3'].forEach((id) => $(id).textContent = nextUnit);
+        calculateAll();
+      });
+    });
+
+    // Anatomical cards
+    document.querySelectorAll('.anat-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        state.anat = card.dataset.anat;
+        document.querySelectorAll('.anat-card').forEach((c) => c.classList.toggle('active', c === card));
+        calculateAll();
+      });
+    });
+
+    // Form reactive updates
+    ['rightFoot', 'leftFoot', 'footWidth', 'gender', 'shoeType', 'sockType', 'instep', 'archType'].forEach((id) => {
+      $(id).addEventListener('input', calculateAll);
+      $(id).addEventListener('change', calculateAll);
+    });
+
+    // Brand search & filter
+    $('brandSearch').addEventListener('input', (e) => {
+      state.brandQuery = e.target.value;
+      renderBrands();
+    });
+    document.querySelectorAll('#brandCatPills .pill').forEach((p) => {
+      p.addEventListener('click', () => {
+        state.brandCat = p.dataset.cat;
+        document.querySelectorAll('#brandCatPills .pill').forEach((x) => x.classList.toggle('active', x === p));
+        renderBrands();
+      });
+    });
+
+    $('saveProfileBtn').addEventListener('click', () => addCurrentProfile());
+    $('quickSaveBtn').addEventListener('click', () => {
+      const name = prompt('نام این پروفایل را وارد کنید (مثلاً خودم یا نام عضو خانواده):', 'پروفایل من');
+      if (name !== null) addCurrentProfile(name);
+    });
+    $('copySummaryBtn').addEventListener('click', async () => {
+      const c = state.latestCalc;
+      if (!c) return;
+      const text = `سایز کفش من (سایزسنج پرو)\nطول پا: ${c.maxFoot.toFixed(1)} mm | کفی مناسب: ${c.insoleMm.toFixed(1)} mm\nایران (IR): ${c.irSize} | اروپا (EU): ${fmtSize(c.euSize)} | آمریکا (US): ${fmtSize(c.usSize)} | انگلستان (UK): ${fmtSize(c.ukSize)} | ژاپن (CM): ${c.jpCm} | پهنا: ${c.wInfo.code}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('خلاصه سایز در کلیپ‌بورد کپی شد!');
+      } catch {
+        showToast('امکان کپی خودکار نبود؛ می‌توانید از صفحه اسکرین‌شات بگیرید.');
+      }
+    });
+
+    // Theme toggle
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      $('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+      $('themeColorMeta').setAttribute('content', theme === 'dark' ? '#0f172a' : '#f1f5f9');
+      localStorage.setItem('ssp_theme', theme);
+    }
+    setTheme(localStorage.getItem('ssp_theme') || 'dark');
+    $('themeBtn').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      setTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+
+    // Online / Offline indicator
+    function updateNetStatus() {
+      const online = navigator.onLine;
+      $('netDot').classList.toggle('offline', !online);
+      $('netLabel').textContent = online ? 'آماده کار آنلاین و آفلاین (PWA)' : 'حالت آفلاین فعال است (بدون نیاز به اینترنت)';
+    }
+    window.addEventListener('online', updateNetStatus);
+    window.addEventListener('offline', updateNetStatus);
+    updateNetStatus();
+
+    // PWA Install Handling (Android/Desktop prompt + iOS Modal)
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      $('installPwaBtn').textContent = '📲 نصب روی دستگاه';
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      $('installPwaBtn').style.display = 'none';
+      showToast('اپلیکیشن با موفقیت نصب شد!');
+    });
+
+    $('installPwaBtn').addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice.outcome === 'accepted') showToast('در حال نصب اپلیکیشن...');
+        deferredPrompt = null;
+      } else {
+        $('installModal').classList.add('open');
+      }
+    });
+    $('closeModalBtn').addEventListener('click', () => $('installModal').classList.remove('open'));
+    $('installModal').addEventListener('click', (e) => {
+      if (e.target === $('installModal')) $('installModal').classList.remove('open');
+    });
+
+    // Hide install button if already running as installed standalone PWA
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      $('installPwaBtn').style.display = 'none';
+    }
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Handle hash shortcuts from manifest.json
+    const hashTab = location.hash.replace('#', '');
+    if (['calc', 'brands', 'photo', 'ruler', 'profiles'].includes(hashTab)) {
+      switchTab(hashTab);
+    }
+
+    window.addEventListener('resize', () => {
+      if ($('tab-ruler').classList.contains('active')) drawRuler();
+    });
+
+    // Initial boot
+    calculateAll();
+    renderProfiles();
+    syncCalibrationUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{
+  "name": "سایزسنج فوق‌دقیق کفش پرو | Shoe Size Finder Pro",
+  "short_name": "سایزسنج کفش",
+  "description": "اپلیکیشن پیشرفته اندازه‌گیری دقیق طول و پهنای پا و محاسبه سایز کفش در استانداردهای ایرانی (ISIRI)، اروپا، آمریکا، انگلستان و ۵۰ برند معتبر ایرانی و جهانی با قابلیت کار آفلاین.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "dir": "rtl",
+  "lang": "fa-IR",
+  "categories": [
+    "utilities",
+    "shopping",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "محاسبه‌گر هوشمند",
+      "short_name": "محاسبه‌گر",
+      "url": "./index.html#calc",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "اندازه‌گیری با عکس",
+      "short_name": "با عکس",
+      "url": "./index.html#photo",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "خط‌کش واقعی",
+      "short_name": "خط‌کش",
+      "url": "./index.html#ruler",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
